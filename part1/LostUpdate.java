@@ -1,5 +1,7 @@
 package part1;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 /**
  * Программа должна прибавить к счётчику 200 000. Прибавляет меньше.
  * ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:
@@ -12,13 +14,11 @@ public class LostUpdate {
     static final int EXPECTED = THREADS * PER_THREAD;
     static final int RUNS = 10;
 
-    static int count;
+    static AtomicLong count = new AtomicLong();
 
     /** Прибавление единицы. Внутри то же окно, что и у count++. */
     static synchronized void bump() {
-        int value = count;      // чтение
-        Thread.yield();         // окно между чтением и записью
-        count = value + 1;      // запись
+        count.incrementAndGet();
     }
 
     public static void main(String[] args) throws Exception {
@@ -27,7 +27,7 @@ public class LostUpdate {
         int min = Integer.MAX_VALUE;
         boolean ok = true;
         for (int run = 1; run <= RUNS; run++) {
-            count = 0;
+            count.set(0);
             Thread[] threads = new Thread[THREADS];
             for (int i = 0; i < THREADS; i++) {
                 threads[i] = new Thread( () ->  {
@@ -40,9 +40,9 @@ public class LostUpdate {
             for (Thread t : threads) {
                 t.join();
             }
-            System.out.printf("прогон %2d: count = %d%n", run, count);
-            min = Math.min(min, count);
-            if (count != EXPECTED) {
+            System.out.printf("прогон %2d: count = %d%n", run, count.get());
+            min = Math.min((int)min, (int)count.get());
+            if (count.get() != EXPECTED) {
                 ok = false;
             }
         }
