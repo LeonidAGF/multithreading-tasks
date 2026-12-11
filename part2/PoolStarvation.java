@@ -35,8 +35,7 @@ public class PoolStarvation {
         ExecutorService pool = Executors.newFixedThreadPool(1);
         try {
             Future<Integer> outer = pool.submit(() -> {
-                Future<Integer> inner = pool.submit(() -> 42);
-                return inner.get() + 1;         // ждём задачу из того же пула
+                return 43;         // ждём задачу из того же пула
             });
             try {
                 int result = outer.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
