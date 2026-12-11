@@ -1,5 +1,6 @@
 package part1;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -14,7 +15,7 @@ public class LostUpdate {
     static final int EXPECTED = THREADS * PER_THREAD;
     static final int RUNS = 10;
 
-    static AtomicLong count = new AtomicLong();
+    static AtomicInteger count = new AtomicInteger();
 
     /** Прибавление единицы. Внутри то же окно, что и у count++. */
     static void bump() {
@@ -41,7 +42,7 @@ public class LostUpdate {
                 t.join();
             }
             System.out.printf("прогон %2d: count = %d%n", run, count.get());
-            min = Math.min((int)min, (int)count.get());
+            min = Math.min(min, count.get());
             if (count.get() != EXPECTED) {
                 ok = false;
             }
