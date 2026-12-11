@@ -17,7 +17,7 @@ public class LostUpdate {
     static AtomicLong count = new AtomicLong();
 
     /** Прибавление единицы. Внутри то же окно, что и у count++. */
-    static synchronized void bump() {
+    static void bump() {
         count.incrementAndGet();
     }
 
