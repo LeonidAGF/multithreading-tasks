@@ -19,12 +19,20 @@ public class PoolStarvation {
 
     public static void main(String[] args) throws Exception {
         boolean nestedOk = nested();
-        boolean lostOk = lostException();
+        boolean lostOk = false;
+        try{
+            lostOk = lostException();
+        }
+        catch (Exception e){
+            lostOk = true;
+            System.out.println(e.getMessage());
+        }
+
         System.out.println(nestedOk && lostOk ? "ИТОГ: OK" : "ИТОГ: ПРОВАЛ");
     }
 
     static boolean nested() throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             Future<Integer> outer = pool.submit(() -> {
                 Future<Integer> inner = pool.submit(() -> 42);
@@ -46,16 +54,20 @@ public class PoolStarvation {
     }
 
     static boolean lostException() throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(1);
+        ExecutorService pool = Executors.newFixedThreadPool(3);
         try {
-            pool.submit(() -> {
+           Future f = pool.submit(() -> {
                 throw new IllegalStateException("сломалось");
-            });                                  // Future никто не читает
+           });                                  // Future никто не читает
             pool.shutdown();
+
+            f.get();
+
             pool.awaitTermination(TIMEOUT_MS, TimeUnit.MILLISECONDS);
             System.out.println("исключение подзадачи никто не прочитал: в консоли тишина");
             return false;
-        } finally {
+        }
+        finally {
             pool.shutdownNow();
         }
     }
