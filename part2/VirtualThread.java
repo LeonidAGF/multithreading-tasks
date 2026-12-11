@@ -2,6 +2,7 @@ package part2;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -19,6 +20,7 @@ public class VirtualThread {
     static final int LIMIT = 4;
     static final int CALLS = 200;
     static final long LATENCY_MS = 20;
+    private static Semaphore semaphore;
 
     /** Псевдо-класс для работы с БД: считает одновременные вызовы */
     static final class FakeDb {
@@ -27,6 +29,7 @@ public class VirtualThread {
         final AtomicInteger done = new AtomicInteger();
 
         void call() throws InterruptedException {
+            semaphore.acquire();
             int now = current.incrementAndGet();
             peak.accumulateAndGet(now, Math::max);
             try {
@@ -34,6 +37,7 @@ public class VirtualThread {
             } finally {
                 current.decrementAndGet();
                 done.incrementAndGet();
+                semaphore.release();
             }
         }
     }
@@ -45,7 +49,10 @@ public class VirtualThread {
         FakeDb db = new FakeDb();
         long start = System.nanoTime();
 
+        semaphore = new Semaphore(4);
+
         List<Thread> threads = new ArrayList<>();
+
         for (int i = 0; i < CALLS; i++) {
             threads.add(Thread.ofVirtual().name("order-" + i).start(() -> {
                 try {

@@ -32,7 +32,7 @@ public class PoolStarvation {
     }
 
     static boolean nested() throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(2);
+        ExecutorService pool = Executors.newFixedThreadPool(1);
         try {
             Future<Integer> outer = pool.submit(() -> {
                 Future<Integer> inner = pool.submit(() -> 42);
@@ -54,7 +54,7 @@ public class PoolStarvation {
     }
 
     static boolean lostException() throws Exception {
-        ExecutorService pool = Executors.newFixedThreadPool(3);
+        ExecutorService pool = Executors.newFixedThreadPool(1);
         try {
            Future f = pool.submit(() -> {
                 throw new IllegalStateException("сломалось");
