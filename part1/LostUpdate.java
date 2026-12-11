@@ -15,7 +15,7 @@ public class LostUpdate {
     static int count;
 
     /** Прибавление единицы. Внутри то же окно, что и у count++. */
-    static void bump() {
+    static synchronized void bump() {
         int value = count;      // чтение
         Thread.yield();         // окно между чтением и записью
         count = value + 1;      // запись
@@ -30,10 +30,10 @@ public class LostUpdate {
             count = 0;
             Thread[] threads = new Thread[THREADS];
             for (int i = 0; i < THREADS; i++) {
-                threads[i] = new Thread(() -> {
-                    for (int k = 0; k < PER_THREAD; k++) {
-                        bump();
-                    }
+                threads[i] = new Thread( () ->  {
+                        for (int k = 0; k < PER_THREAD; k++) {
+                            bump();
+                        }
                 }, "counter-" + i);
                 threads[i].start();
             }
