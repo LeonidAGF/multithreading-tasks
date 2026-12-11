@@ -3,6 +3,7 @@ package part2;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
+import java.util.ArrayList;
 import java.util.concurrent.CountDownLatch;
 
 /**
@@ -18,6 +19,7 @@ public class Deadlock {
     static final int TRANSFERS = 10;
     static final int AMOUNT = 1;
     static final long JOIN_MS = 3000;
+    static ArrayList<Account> accounts = new ArrayList<Account>();
 
     static final class Account {
         final String name;  // всегда уникальное
@@ -30,13 +32,11 @@ public class Deadlock {
         }
     }
 
-    static void transfer(Account from, Account to, int amount) {
-        synchronized (from.lock) {
+    static void transfer(ArrayList<Account> data,int from, int to, int amount) {
+        synchronized (data) {
             sleep(100);                 // работа, ради которой держим первый монитор
-            synchronized (to.lock) {
-                from.balance -= amount;
-                to.balance += amount;
-            }
+            data.get(from).balance -= amount;
+            data.get(to).balance += amount;
         }
     }
 
@@ -59,18 +59,22 @@ public class Deadlock {
     public static void main(String[] args) throws Exception {
         Account a = new Account("A", 1000);
         Account b = new Account("B", 1000);
+
+        accounts.add(a);
+        accounts.add(b);
+
         CountDownLatch start = new CountDownLatch(1);
 
         Thread t1 = new Thread(() -> {
             await(start);
             for (int i = 0; i < TRANSFERS; i++) {
-                transfer(a, b, AMOUNT);
+                transfer(accounts,0,1, AMOUNT);
             }
         }, "A->B");
         Thread t2 = new Thread(() -> {
             await(start);
             for (int i = 0; i < TRANSFERS; i++) {
-                transfer(b, a, AMOUNT);
+                transfer(accounts,1, 0, AMOUNT);
             }
         }, "B->A");
         t1.setDaemon(true);
